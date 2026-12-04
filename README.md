@@ -141,6 +141,7 @@ independent of the others.
 | **Three-finger up/down gestures** | the `gestureOpen` setting (`false`: the swipes are ignored; the keys and globals still work) | `true` |
 | **Backdrop tint** | `accentTint` | `true` |
 | **Card order** | `numericOrder` (`false`: order of visit, current first) | `true` (1, 2, 3 …) |
+| **Which monitors' workspaces the cards show** | `focusedMonitorOnly` (`true`: only the screen the overview opened on) | `false` (every monitor, one grid) |
 | **Preview capture spacing** | `captureStaggerMs` (`0` = every preview at once) | `8` ms |
 | **Whether the sheet waits for its previews** | `previewWaitMs` (`200` ≈ appear already populated) | `0` (reveal at once, previews land within ~0.1–0.2 s) |
 | **The whole plugin** | `omarchy plugin disable io.github.antoniowav.workspace-switcher` | enabled |
@@ -155,17 +156,18 @@ list above).
 
 ## Configuration
 
-Five settings in `~/.config/omarchy/workspace-switcher.json`, on top of the
+Six settings in `~/.config/omarchy/workspace-switcher.json`, on top of the
 wiring knobs in the section above. A missing file, a missing key or malformed
-JSON all mean the defaults shown below (booleans on, `captureStaggerMs` 8,
-`previewWaitMs` 0). Editing the file applies live, without a shell restart, and
-the plugin never writes it:
+JSON all mean the defaults shown below (booleans as listed, `captureStaggerMs`
+8, `previewWaitMs` 0). Editing the file applies live, without a shell restart,
+and the plugin never writes it:
 
 ```json
 {
   "gestureOpen": true,
   "accentTint": true,
   "numericOrder": true,
+  "focusedMonitorOnly": false,
   "captureStaggerMs": 8,
   "previewWaitMs": 0
 }
@@ -182,6 +184,14 @@ the plugin never writes it:
   (1, 2, 3, …) instead of order of visit. A tap still flips to the workspace
   you were on before — the highlight just starts there; further Tabs walk the
   cards as displayed. `false` reverts to visit-ordered cards, current first.
+- `focusedMonitorOnly` (default `false`) keeps the cards to the monitor the
+  overview opened on. Hyprland numbers workspaces in blocks of ten per monitor
+  (1–10, 11–20, …), so on two screens the mixed grid lists both blocks and
+  reads as one sheet for both monitors — `true` shows that screen's block only
+  and the other monitor stays untouched. `false` keeps every workspace in one
+  grid, which is where the plugin started. Note that with `true` a tap on
+  Super + Tab can only flip between workspaces of that same monitor, and a card
+  on another monitor cannot be picked from the grid.
 - `previewWaitMs` (default `0`, clamped to 0–1000; `200` is a good value if you would rather the sheet appear already populated) — how long the sheet may
   wait for its previews before revealing itself. `0` reveals at once and the
   previews fill in as they land: the sheet is up ~40 ms after the key press,

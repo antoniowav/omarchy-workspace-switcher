@@ -81,7 +81,12 @@ function buildWorkspaces(state, names, waylandFor) {
   var visible = ({})
   var focusedId = -1
   ;(state.monitors || []).forEach(function(m) {
-    monitors[m.id] = { x: m.x, y: m.y, w: m.width / (m.scale || 1), h: m.height / (m.scale || 1) }
+    monitors[m.id] = {
+      // The name lets the overview keep to the screen it opened on: with two
+      // monitors the grid otherwise lists both workspace blocks at once.
+      name: String(m.name || ""),
+      x: m.x, y: m.y, w: m.width / (m.scale || 1), h: m.height / (m.scale || 1)
+    }
     if (m.activeWorkspace) visible[m.activeWorkspace.id] = true
     if (m.focused && m.activeWorkspace) focusedId = m.activeWorkspace.id
   })
@@ -226,13 +231,14 @@ function moveSelection(index, dx, dy, cols, count) {
 // captureStaggerMs is how long the capture pump waits between two previews;
 // it is clamped to a sane range so a typo cannot stall the previews forever.
 function parseSettings(text) {
-  var out = { gestureOpen: true, accentTint: true, numericOrder: true, captureStaggerMs: 8, previewWaitMs: 0 }
+  var out = { gestureOpen: true, accentTint: true, numericOrder: true, focusedMonitorOnly: false, captureStaggerMs: 8, previewWaitMs: 0 }
   if (!text) return out
   try {
     var data = JSON.parse(String(text))
     if (data && typeof data.gestureOpen === "boolean") out.gestureOpen = data.gestureOpen
     if (data && typeof data.accentTint === "boolean") out.accentTint = data.accentTint
     if (data && typeof data.numericOrder === "boolean") out.numericOrder = data.numericOrder
+    if (data && typeof data.focusedMonitorOnly === "boolean") out.focusedMonitorOnly = data.focusedMonitorOnly
     if (data && typeof data.captureStaggerMs === "number" && isFinite(data.captureStaggerMs))
       out.captureStaggerMs = Math.min(500, Math.max(0, Math.round(data.captureStaggerMs)))
     if (data && typeof data.previewWaitMs === "number" && isFinite(data.previewWaitMs))

@@ -60,6 +60,13 @@ Item {
   // either way: every color here resolves from the active theme at runtime.
   property bool accentTint: true
 
+  // Setting: the overview belongs to the screen it opens on. Cards then carry
+  // that monitor's workspaces only (Hyprland numbers them in blocks of ten per
+  // monitor, 1–10 vs 11–20), instead of every monitor's in one grid — which on
+  // two screens reads as one sheet shown on both. Off = all workspaces, as it
+  // has always been.
+  property bool focusedMonitorOnly: false
+
   // Setting: cards always display in number order (1, 2, 3, …) instead of
   // order of visit. Tap-Super+Tab still flips to the workspace you were on
   // before — the highlight just starts there; further Tabs walk the cards
@@ -381,6 +388,14 @@ Item {
       var top = toplevelByAddress[address]
       return top ? top.wayland : null
     })
+    // Keep to the screen the overview opened on when asked to. Every monitor
+    // always has an active workspace, so the filter cannot empty the list.
+    var screenName = root.focusedMonitorOnly && targetScreen ? String(targetScreen.name || "") : ""
+    if (screenName !== "") {
+      list = list.filter(function(entry) {
+        return entry.monitor && String(entry.monitor.name || "") === screenName
+      })
+    }
     if (list.length === 0) {
       close()
       return
@@ -471,6 +486,7 @@ Item {
     gestureOpen = settings.gestureOpen
     accentTint = settings.accentTint
     numericOrder = settings.numericOrder
+    focusedMonitorOnly = settings.focusedMonitorOnly
     captureStaggerMs = settings.captureStaggerMs
     previewWaitMs = settings.previewWaitMs
   }
