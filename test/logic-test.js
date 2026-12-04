@@ -119,10 +119,11 @@ assert.equal(L.countCaptureTargets([]), 0)
 assert.equal(L.countCaptureTargets(null), 0)
 assert.equal(L.countCaptureTargets([{ id: 1, windows: [{ wayland: null }] }]), 0)
 
-// Settings: the three switches plus the capture stagger, clamped so a typo
+// Settings: the four switches plus the capture stagger, clamped so a typo
 // cannot stall the previews or hammer the compositor.
 assert.deepEqual(L.parseSettings(""), {
-  gestureOpen: true, accentTint: true, numericOrder: true, captureStaggerMs: 8, previewWaitMs: 0,
+  gestureOpen: true, accentTint: true, numericOrder: true, focusedMonitorOnly: false,
+  captureStaggerMs: 8, previewWaitMs: 0,
 })
 assert.equal(L.parseSettings('{"captureStaggerMs": 80}').captureStaggerMs, 80)
 assert.equal(L.parseSettings('{"captureStaggerMs": 0}').captureStaggerMs, 0)
@@ -134,6 +135,9 @@ assert.equal(L.parseSettings('{"captureStaggerMs": "fast"}').captureStaggerMs, 8
 assert.equal(L.parseSettings('{"captureStaggerMs": null}').captureStaggerMs, 8)
 assert.equal(L.parseSettings("{oops").captureStaggerMs, 8)
 assert.equal(L.parseSettings('{"gestureOpen": false}').gestureOpen, false)
+assert.equal(L.parseSettings('{"focusedMonitorOnly": true}').focusedMonitorOnly, true)
+assert.equal(L.parseSettings('{"focusedMonitorOnly": "yes"}').focusedMonitorOnly, false)
+assert.equal(L.parseSettings('{"focusedMonitorOnly": null}').focusedMonitorOnly, false)
 assert.equal(L.parseSettings('{"previewWaitMs": 200}').previewWaitMs, 200)
 assert.equal(L.parseSettings('{"previewWaitMs": -5}').previewWaitMs, 0)
 assert.equal(L.parseSettings('{"previewWaitMs": 99999}').previewWaitMs, 1000)
@@ -147,6 +151,28 @@ const noGeom = L.buildWorkspaces({
   clients: [{ address: "0x1", class: "foot", title: "t", workspace: { id: 1 } }],
 }, {}, null)
 assert.equal(noGeom[0].windows.length, 0)
+
+// Workspaces remember which monitor they are on, so the overview can keep to
+// the screen it opened on (1-10 vs 11-20 blocks on a two-monitor box).
+const twoScreens = L.buildWorkspaces({
+  monitors: [
+    { id: 0, name: "HDMI-A-1", x: 0, y: 0, width: 1920, height: 1080, scale: 1,
+      activeWorkspace: { id: 1 }, focused: true },
+    { id: 1, name: "VGA-1", x: 1920, y: 0, width: 1920, height: 1080, scale: 1,
+      activeWorkspace: { id: 11 } },
+  ],
+  workspaces: [
+    { id: 1, name: "1", monitorID: 0, windows: 1 },
+    { id: 11, name: "11", monitorID: 1, windows: 1 },
+  ],
+  clients: [
+    { address: "0x1", class: "foot", title: "t", workspace: { id: 1 },
+      at: [0, 0], size: [900, 700] },
+    { address: "0x2", class: "foot", title: "t", workspace: { id: 11 },
+      at: [1920, 0], size: [900, 700] },
+  ],
+}, {}, null)
+assert.deepEqual(twoScreens.map((w) => w.monitor.name), ["HDMI-A-1", "VGA-1"])
 
 // Layout: the chosen column count is the one whose card is largest, within the
 // 42% width cap — checked as a property instead of magic numbers.
